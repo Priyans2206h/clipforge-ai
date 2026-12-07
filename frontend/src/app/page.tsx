@@ -213,13 +213,17 @@ export default function HomePage() {
         <div className="flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900 px-3.5 py-1.5 text-xs">
           <span
             className={`h-2 w-2 rounded-full ${
-              health?.ollama_online ? "bg-emerald-400" : "bg-amber-400"
+              health?.ollama_online || (health && health.llm_provider !== "ollama")
+                ? "bg-emerald-400"
+                : "bg-amber-400"
             }`}
           />
           <span className="text-zinc-300">
             {health?.ollama_online
               ? `Ollama Online (${health.ollama_models.length} model${health.ollama_models.length === 1 ? "" : "s"})`
-              : "Checking AI engine..."}
+              : health && health.llm_provider !== "ollama"
+                ? `AI Online (${health.llm_provider})`
+                : "Checking AI engine..."}
           </span>
         </div>
       </header>

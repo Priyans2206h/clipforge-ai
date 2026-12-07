@@ -1,8 +1,22 @@
 import json
+import os
 import re
+import shutil
 import subprocess
 from pathlib import Path
-from typing import Callable, Optional, Tuple
+from typing import Callable, List, Optional, Tuple
+
+
+def _ytdlp_base_args() -> List[str]:
+    args = ["yt-dlp", "--no-playlist"]
+    if shutil.which("node"):
+        args.extend(["--js-runtimes", "node"])
+    cookies_content = os.getenv("YOUTUBE_COOKIES", "").strip()
+    if cookies_content:
+        cookies_path = Path("/tmp/yt_cookies.txt")
+        cookies_path.write_text(cookies_content, encoding="utf-8")
+        args.extend(["--cookies", str(cookies_path)])
+    return args
 
 
 def download_youtube_video(
@@ -12,11 +26,11 @@ def download_youtube_video(
 ) -> Tuple[Path, str]:
     """Download a YouTube video as MP4 and return (video_path, title)."""
     output_dir.mkdir(parents=True, exist_ok=True)
+    base_args = _ytdlp_base_args()
 
     # First fetch metadata to get the title
     info_cmd = [
-        "yt-dlp",
-        "--no-playlist",
+        *base_args,
         "--dump-single-json",
         url,
     ]
@@ -31,8 +45,7 @@ def download_youtube_video(
 
     output_template = str(output_dir / "source.%(ext)s")
     dl_cmd = [
-        "yt-dlp",
-        "--no-playlist",
+        *base_args,
         "--newline",
         "-f",
         "bestvideo[height<=720][ext=mp4][protocol^=https]+bestaudio[ext=m4a][protocol^=https]/bestvideo[height<=1080][ext=mp4][protocol^=https]+bestaudio[ext=m4a][protocol^=https]/best[height<=720][ext=mp4]/best",

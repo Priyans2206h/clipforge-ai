@@ -2,9 +2,10 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-# Install ffmpeg (includes libass for ASS captions) and yt-dlp dependencies
+# Install ffmpeg (includes libass for ASS captions), nodejs (for yt-dlp JS runtime), and curl
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ffmpeg \
+    nodejs \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
